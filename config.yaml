@@ -1,0 +1,12 @@
+server:
+  address: "127.0.0.1:8080"
+database:
+  directory: database
+log:
+  level: info
+  is_console_print: true
+  file: logs/server.log
+  max_size_mb: 20
+  max_backups: 5
+  max_age_days: 14
+  compress: true

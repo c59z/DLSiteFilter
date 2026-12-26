@@ -1,0 +1,253 @@
+dialog {
+  padding: 0;
+  width: min(460px, 94vw);
+  max-width: 94vw;
+  max-height: 91dvh;
+  background: none;
+  color: var(--text);
+  border: none;
+  border-radius: 15px;
+  box-shadow: 0 26px 100px #0007;
+}
+dialog::backdrop {
+  background: #060916b8;
+}
+dialog.wide {
+  width: min(760px, 94vw);
+}
+.sheet {
+  background: var(--surface);
+  border: 1px solid #35415a;
+  border-radius: 15px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.sheet-head,
+.actions,
+.setting,
+.metadata {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sheet-head {
+  justify-content: space-between;
+}
+.sheet-head h2 {
+  font-size: 20px;
+}
+.sheet-head svg {
+  width: 19px;
+  height: 19px;
+}
+.sheet .field-search svg {
+  width: 17px;
+  height: 17px;
+}
+.sheet .actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.sheet .actions .link {
+  margin-right: auto;
+}
+.sheet form .actions {
+  margin-top: 20px;
+}
+.sheet form p {
+  margin-top: 12px;
+}
+.sheet .categories button {
+  font-size: 13px;
+}
+.picked {
+  padding: 10px 0;
+  border-block: 1px solid var(--line);
+  min-height: 51px;
+}
+.picker-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));
+  gap: 7px;
+  max-height: 35dvh;
+  overflow: auto;
+}
+.picker-list button {
+  padding: 9px 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  text-align: left;
+  background: #222c3e;
+  border-radius: 7px;
+}
+.picker-list button:hover,
+.preset-list button:hover,
+.rule-tabs button:hover {
+  background: #2f3b54;
+}
+.picker-list button.selected {
+  background: #314b83;
+  color: #d6e4ff;
+}
+.picker-list small {
+  font-size: 11px;
+  color: #99a9c6;
+}
+.details {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 40% 1fr;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.details .cover {
+  border-radius: 10px;
+  aspect-ratio: 1.4;
+}
+.details h2 {
+  margin: 6px 0;
+}
+.details p,
+.description,
+.metadata {
+  color: #b0bfd9;
+}
+.description {
+  line-height: 1.8;
+  white-space: pre-wrap;
+  max-height: 25vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.metadata {
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  font-size: 13px;
+}
+.setting {
+  justify-content: space-between;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.setting .dropdown {
+  width: 132px;
+}
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+.switch-row i {
+  display: block;
+  border-radius: 20px;
+  width: 36px;
+  height: 21px;
+  background: #424d64;
+  padding: 3px;
+}
+.switch-row i:after {
+  content: '';
+  border-radius: 50%;
+  width: 15px;
+  height: 15px;
+  background: white;
+  display: block;
+  transition: transform 0.16s;
+}
+.switch-row[aria-checked='true'] i {
+  background: var(--blue);
+}
+.switch-row[aria-checked='true'] i:after {
+  transform: translateX(15px);
+}
+.collection {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 48px 28px;
+}
+.collection h1 {
+  margin-bottom: 6px;
+}
+.rule-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 0 24px 18px;
+  margin-top: 28px;
+}
+.rule-tabs {
+  display: flex;
+  gap: 25px;
+  border-bottom: 1px solid var(--line);
+}
+.rule-tabs button {
+  padding: 16px 8px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+}
+.rule-tabs button[aria-pressed='true'] {
+  color: var(--pale);
+  border-color: var(--accent);
+}
+.rule-tabs small {
+  margin-left: 4px;
+  color: inherit;
+}
+.rule-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+}
+.rule-form span {
+  flex: 1;
+}
+.rule-form button {
+  height: 43px;
+}
+.rule-list > div:not(.empty),
+.preset-list > div {
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+.rule-list button:hover {
+  color: var(--red);
+}
+.preset-list > div {
+  padding: 4px 0;
+}
+.preset-list > div > button:first-child {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  border-radius: 7px;
+  padding: 12px;
+  text-align: left;
+}
+.preset-list span {
+  flex: 1;
+  min-width: 0;
+}
+.preset-list small,
+.preset-list strong {
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.preset-list svg {
+  color: var(--pale);
+}

@@ -1,0 +1,10 @@
+database
+.local
+.git
+logs
+bin
+*.exe
+.env
+.env.*
+web/node_modules
+web/dist

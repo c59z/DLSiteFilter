@@ -6,6 +6,8 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strconv"
 
 	"dlsitefilter/internal/domain/catalog"
 
@@ -24,7 +26,13 @@ type Repository struct {
 func Open(dir string) (*Repository, error) {
 	path := filepath.Join(dir, "works.sqlite")
 	u := url.URL{Path: filepath.ToSlash(path)}
-	db, err := gorm.Open(sqlite.Open("file:"+u.EscapedPath()+"?mode=ro"), &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
+	dsn := "file:" + u.EscapedPath() + "?mode=ro"
+	if runtime.GOOS == "linux" && strconv.IntSize == 64 {
+		// 只读快照按需映射最多 256 MiB，减少容器挂载目录上的逐页读取。
+		const maxMapping = 256 << 20
+		dsn += "&_pragma=mmap_size(" + strconv.Itoa(maxMapping) + ")"
+	}
+	db, err := gorm.Open(sqlite.Open(dsn), &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
 	if err != nil {
 		return nil, fmt.Errorf("open %s: %w", path, err)
 	}

@@ -1,22 +1,26 @@
-FROM node:22-alpine AS frontend
+FROM --platform=$BUILDPLATFORM node:22-alpine AS frontend
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY web/ ./
 RUN npm run build
 
-FROM golang:1.23.9 AS build
+FROM --platform=$BUILDPLATFORM golang:1.23.9 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
+ARG TARGETOS
+ARG TARGETARCH
+RUN case "$TARGETOS/$TARGETARCH" in linux/amd64|linux/arm64) ;; *) echo "需要 Linux AMD64 或 ARM64 目标平台" >&2; exit 1 ;; esac
+ENV CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH
 COPY cmd ./cmd
 COPY internal ./internal
 
 FROM build AS build-server
-RUN CGO_ENABLED=0 go build -trimpath -o /server ./cmd/server
+RUN go build -trimpath -o /server ./cmd/server
 
 FROM build AS build-sync
-RUN CGO_ENABLED=0 go build -trimpath -o /sync ./cmd/sync
+RUN go build -trimpath -o /sync ./cmd/sync
 
 FROM python:3.11-slim-bookworm AS sync
 WORKDIR /app

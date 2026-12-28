@@ -2,6 +2,9 @@ server:
   address: "127.0.0.1:8080"
 database:
   directory: database
+sync:
+  workers: 3
+  time: "02:00" # 每天按日本时间（UTC+9）运行
 log:
   level: info
   is_console_print: true

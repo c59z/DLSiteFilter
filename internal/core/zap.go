@@ -65,3 +65,18 @@ func getEncoder() zapcore.Encoder {
 	encoderConfig.EncodeCaller = zapcore.ShortCallerEncoder
 	return zapcore.NewJSONEncoder(encoderConfig)
 }
+
+// InitSyncLogger 将逐日进度与网站请求日志分开，继承文件日志的轮转设置。
+func InitSyncLogger(cfg config.Zap) (*zap.Logger, func(), error) {
+	dir := "logs"
+	if cfg.Filename != "" {
+		dir = filepath.Dir(cfg.Filename)
+	}
+	cfg.Filename = filepath.Join(dir, "sync.log")
+	cfg.IsConsolePrint = false
+	cfg.Level = "info"
+	if cfg.MaxSize == 0 {
+		cfg.MaxSize = 20
+	}
+	return InitLogger(cfg)
+}

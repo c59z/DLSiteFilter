@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 Push-Location -LiteralPath $PSScriptRoot
 try {
     if ($Docker) {
-        & docker compose stop server
+        & docker compose stop sync server
         if ($LASTEXITCODE -ne 0) { throw 'Docker Compose stop failed.' }
         return
     }

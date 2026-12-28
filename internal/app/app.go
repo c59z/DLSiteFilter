@@ -18,23 +18,11 @@ func Run() error {
 	}
 	defer closeLogger()
 
-	database, closeDatabase, err := initialize.InitDatabase(settings.Database, logger)
+	website, closeWebsite, err := initialize.InitWebsite(settings.Database, logger)
 	if err != nil {
 		return err
 	}
-	defer closeDatabase()
+	defer closeWebsite()
 
-	catalog, err := initialize.InitCatalog(settings.Database, database, logger)
-	if err != nil {
-		return err
-	}
-
-	similarity, err := initialize.InitSimilarity(settings.Database, database, logger)
-	if err != nil {
-		return err
-	}
-
-	search := initialize.InitSearch(database, logger)
-	router := initialize.InitRouter(logger, catalog, similarity, search)
-	return core.RunServer(settings.Server.Address, router, logger)
+	return core.RunServer(settings.Server.Address, website, logger)
 }

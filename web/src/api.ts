@@ -37,8 +37,18 @@ const request = async <T>(url: string, signal?: AbortSignal, body?: object): Pro
 }
 
 export const getInfo = () => request<Info>('info')
-export const getLocale = async (language: string, signal: AbortSignal) =>
+const fetchLocale = async (language: string, signal: AbortSignal) =>
   (await request<{ locale: Labels }>('locale/' + language, signal)).locale
+
+export const getLocale = async (language: string, signal: AbortSignal): Promise<Labels> => {
+  if (language === 'ja_JP') return fetchLocale(language, signal)
+  // 作品可能先于多语目录出现新标签。优先展示当前语言，缺失时保留可检索的日文名。
+  const [localized, original] = await Promise.all([
+    fetchLocale(language, signal),
+    fetchLocale('ja_JP', signal).catch(() => undefined),
+  ])
+  return { ...localized, genres: { ...original?.genres, ...localized.genres } }
+}
 
 export const getWorks = async (ids: string[], signal?: AbortSignal): Promise<Work[]> => {
   const works: Work[] = []

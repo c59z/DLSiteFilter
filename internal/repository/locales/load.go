@@ -7,20 +7,15 @@ import (
 	"path/filepath"
 
 	"dlsitefilter/internal/domain/catalog"
+	"dlsitefilter/internal/domain/genres"
 )
 
-type entry struct {
-	Category map[string]string `json:"category"`
-	Name     map[string]string `json:"name"`
-	Count    int               `json:"count"`
-}
-
-func load(path string) (map[string]entry, error) {
+func load(path string) (map[string]genres.Entry, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, fmt.Errorf("read translations: %w", err)
 	}
-	var entries map[string]entry
+	var entries map[string]genres.Entry
 	if err := json.Unmarshal(data, &entries); err != nil {
 		return nil, fmt.Errorf("decode %s: %w", path, err)
 	}

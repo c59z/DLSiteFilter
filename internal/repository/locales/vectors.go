@@ -6,12 +6,13 @@ import (
 	"os"
 	"path/filepath"
 
+	"dlsitefilter/internal/domain/genres"
 	"dlsitefilter/internal/domain/similarity"
 )
 
 // LoadSpace 校验标签向量和目录是否匹配，保留没有本地化名称的标签。
 func LoadSpace(dir string) (*similarity.Space, map[string]bool, error) {
-	genres, err := load(filepath.Join(dir, "genre_table.json"))
+	entries, err := load(filepath.Join(dir, "genre_table.json"))
 	if err != nil {
 		return nil, nil, err
 	}
@@ -28,10 +29,10 @@ func LoadSpace(dir string) (*similarity.Space, map[string]bool, error) {
 	if err := json.Unmarshal(data, &vectors); err != nil {
 		return nil, nil, fmt.Errorf("decode genre vectors: %w", err)
 	}
-	counts := make(map[string]int, len(genres))
-	for id, g := range genres {
-		if len(vectors[id]) != 768 {
-			return nil, nil, fmt.Errorf("genre %s: expected 768 dimensions", id)
+	counts := make(map[string]int, len(entries))
+	for id, g := range entries {
+		if len(vectors[id]) != genres.Dimension {
+			return nil, nil, fmt.Errorf("genre %s: expected %d dimensions", id, genres.Dimension)
 		}
 		counts[id] = g.Count
 	}

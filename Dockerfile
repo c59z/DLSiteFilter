@@ -11,11 +11,37 @@ COPY go.mod go.sum ./
 RUN go mod download
 COPY cmd ./cmd
 COPY internal ./internal
+
+FROM build AS build-server
 RUN CGO_ENABLED=0 go build -trimpath -o /server ./cmd/server
 
-FROM scratch
+FROM build AS build-sync
+RUN CGO_ENABLED=0 go build -trimpath -o /sync ./cmd/sync
+
+FROM python:3.11-slim-bookworm AS sync
 WORKDIR /app
-COPY --from=build /server ./server
+ENV VIRTUAL_ENV=/app/.local/embedding-env \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DEFAULT_TIMEOUT=120 \
+    OMP_NUM_THREADS=2 \
+    OPENBLAS_NUM_THREADS=1 \
+    TOKENIZERS_PARALLELISM=false
+RUN python -m venv "$VIRTUAL_ENV" && \
+    "$VIRTUAL_ENV/bin/python" -m pip install --only-binary=:all: --no-deps \
+    --index-url https://download.pytorch.org/whl/cpu "torch==2.6.0+cpu"
+COPY tools/embedding/requirements.txt ./tools/embedding/
+RUN "$VIRTUAL_ENV/bin/python" -m pip install --only-binary=:all: -r tools/embedding/requirements.txt && \
+    "$VIRTUAL_ENV/bin/python" -m pip check
+COPY tools/embedding/encode.py ./tools/embedding/
+COPY --from=build-sync /sync ./sync
+COPY config.yaml ./
+ENTRYPOINT ["/app/sync"]
+CMD ["-schedule"]
+
+FROM scratch AS server
+WORKDIR /app
+COPY --from=build-server /server ./server
 COPY --from=frontend /web/dist ./web/dist
 COPY web/LICENSE ./web/LICENSE
 COPY config.yaml ./

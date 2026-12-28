@@ -25,7 +25,10 @@ func loadConfig(envFile string) (config.Config, error) {
 	}
 	defer file.Close()
 
-	cfg := config.Config{Zap: config.Zap{Level: "info", IsConsolePrint: true}}
+	cfg := config.Config{
+		Sync: config.Sync{Workers: 3, Time: "02:00"},
+		Zap:  config.Zap{Level: "info", IsConsolePrint: true},
+	}
 	decoder := yaml.NewDecoder(file)
 	decoder.KnownFields(true)
 	if err := decoder.Decode(&cfg); err != nil {

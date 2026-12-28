@@ -1,6 +1,7 @@
 package initialize
 
 import (
+	"sync"
 	"time"
 
 	"dlsitefilter/internal/adapter/httpapi"
@@ -9,6 +10,9 @@ import (
 	"go.uber.org/zap"
 )
 
+// Gin 模式是进程级设置，构建新版路由时不再写入全局状态。
+var initGinMode = sync.OnceFunc(func() { gin.SetMode(gin.ReleaseMode) })
+
 // RouteRegistrar 在 API 前缀下注册模块路由。
 type RouteRegistrar interface {
 	RegisterRoutes(*gin.RouterGroup)
@@ -16,7 +20,7 @@ type RouteRegistrar interface {
 
 // InitRouter 装配通用中间件、网页与查询接口。
 func InitRouter(logger *zap.Logger, modules ...RouteRegistrar) *gin.Engine {
-	gin.SetMode(gin.ReleaseMode)
+	initGinMode()
 	router := gin.New()
 	_ = router.SetTrustedProxies(nil)
 	router.Use(

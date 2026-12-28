@@ -18,6 +18,8 @@ type environment struct {
 	address     string
 	port        string
 	databaseDir string
+	syncWorkers string
+	syncTime    string
 }
 
 func loadEnvironment(path string) (environment, error) {
@@ -41,6 +43,8 @@ func loadEnvironment(path string) (environment, error) {
 		address:     lookup("DLSITE_ADDR"),
 		port:        lookup("WEB_PORT"),
 		databaseDir: lookup("DLSITE_DATABASE_DIR"),
+		syncWorkers: lookup("DLSITE_SYNC_WORKERS"),
+		syncTime:    lookup("DLSITE_SYNC_TIME"),
 	}
 	if env.configFile == "" {
 		env.configFile = "config.yaml"
@@ -51,6 +55,16 @@ func loadEnvironment(path string) (environment, error) {
 func (env environment) apply(cfg *config.Config) error {
 	if env.databaseDir != "" {
 		cfg.Database.Directory = env.databaseDir
+	}
+	if env.syncWorkers != "" {
+		workers, err := strconv.Atoi(env.syncWorkers)
+		if err != nil {
+			return errors.New("DLSITE_SYNC_WORKERS must be an integer")
+		}
+		cfg.Sync.Workers = workers
+	}
+	if env.syncTime != "" {
+		cfg.Sync.Time = env.syncTime
 	}
 	switch {
 	case env.address != "":

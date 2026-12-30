@@ -6,20 +6,23 @@
 
 ## 快速启动
 
-所有命令均在项目根目录执行。已有数据库可跳过前两步。
+在项目根目录执行。Linux 云服务器只需要 Git 和可用的 Docker 引擎。首次构建需要联网，Go、Node.js、Python 和分卷解压工具均在容器中运行。缺少 Compose 或 Buildx 时，脚本会从 Docker 官方 CLI 镜像提取插件到项目的 `.local/docker-cli/`。
 
-1. 将 [展示库的三个分卷](demo/)（`.z01`、`.z02`、`.zip`）放在同一目录，用支持分卷 ZIP 的工具打开 `database-2026-12-27.zip` 并解压。展示库收录了截至 2026-12-27 的 452,871 部作品。
-2. 将解压出的 `database-2026-12-27/database/` 复制到项目根目录，确认 `database/` 下有 `works.sqlite`、`genre_table.json`、`genre_vec.json` 和 `workformat.json`。
-3. 安装 Docker Compose 后运行 `docker compose up -d --build server`，打开 [作品列表](http://127.0.0.1:8080/)。此模式只读展示库，不启动采集。
+```sh
+sh start.sh                 # 构建并启动网站和每日同步
+sh compose.sh ps            # 查看运行状态
+sh compose.sh logs -f sync  # 查看同步日志
+sh stop.sh                  # 停止服务，保留数据
+```
 
-| 运行方式 | 启动 | 停止 |
+仅展示网站时，用 `sh start.sh --web-only` 启动。此选项不会停止已运行的同步服务。更新代码后重新执行启动命令即可。
+
+首次启动会将 [展示库分卷](demo/) 自动解压到空的 `database/`，已有数据库会保留。默认地址为 [http://127.0.0.1:8080/](http://127.0.0.1:8080/)，公网访问请在服务器配置反向代理。下文的 `docker compose` 命令均可用 `sh compose.sh` 替代。
+
+| Windows PowerShell | 启动 | 停止 |
 | --- | --- | --- |
-| Docker，仅网站 | `docker compose up -d --build server` | `docker compose stop server` |
-| Docker，网站与每日同步 | `docker compose up -d --build` | `docker compose down` |
-| Windows 本机，仅网站 | `.\start.ps1` | `.\stop.ps1` |
-| Windows 通过 Docker 启停两个服务 | `.\start.ps1 -Docker` | `.\stop.ps1 -Docker` |
-
-本机启动需要 Go 1.23.9 和 Node.js 22.19+。启动脚本会安装前端依赖并构建应用。启动后可通过 [`/api/info`](http://127.0.0.1:8080/api/info) 查看作品总数和数据库修改时间。
+| Docker，网站和每日同步 | `.\start.ps1 -Docker` | `.\stop.ps1 -Docker` |
+| 本机，仅网站，需 Go、Node.js 和已有数据库 | `.\start.ps1` | `.\stop.ps1` |
 
 ## 技术栈
 

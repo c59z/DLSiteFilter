@@ -32,6 +32,12 @@ function Wait-DLFilterWeb {
 Push-Location -LiteralPath $PSScriptRoot
 try {
     if ($Docker) {
+        if (-not $NoBuild) {
+            & docker compose build bootstrap
+            if ($LASTEXITCODE -ne 0) { throw 'Database helper build failed.' }
+        }
+        & docker compose run --rm --no-deps bootstrap
+        if ($LASTEXITCODE -ne 0) { throw 'Database initialization failed.' }
         $composeArgs = @('compose', 'up', '-d')
         if ($NoBuild) { $composeArgs += '--no-build' } else { $composeArgs += '--build' }
         & docker @composeArgs

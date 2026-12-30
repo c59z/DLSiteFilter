@@ -6,8 +6,6 @@
 
 ## 快速启动
 
-在项目根目录执行。Linux 云服务器只需要 Git 和可用的 Docker 引擎。首次构建需要联网，Go、Node.js、Python 和分卷解压工具均在容器中运行。缺少 Compose 或 Buildx 时，脚本会从 Docker 官方 CLI 镜像提取插件到项目的 `.local/docker-cli/`。
-
 ```sh
 sh start.sh                 # 构建并启动网站和每日同步
 sh compose.sh ps            # 查看运行状态
@@ -15,9 +13,7 @@ sh compose.sh logs -f sync  # 查看同步日志
 sh stop.sh                  # 停止服务，保留数据
 ```
 
-仅展示网站时，用 `sh start.sh --web-only` 启动。此选项不会停止已运行的同步服务。更新代码后重新执行启动命令即可。
-
-首次启动会将 [展示库分卷](demo/) 自动解压到空的 `database/`，已有数据库会保留。默认地址为 [http://127.0.0.1:8080/](http://127.0.0.1:8080/)，公网访问请在服务器配置反向代理。下文的 `docker compose` 命令均可用 `sh compose.sh` 替代。
+首次启动会将 [展示库分卷](demo/) 自动解压到空的 `database/`，已有数据库会保留。默认地址为 [http://127.0.0.1:8080/](http://127.0.0.1:8080/)，。下文的 `docker compose` 命令均可用 `sh compose.sh` 替代。
 
 | Windows PowerShell | 启动 | 停止 |
 | --- | --- | --- |
@@ -34,8 +30,6 @@ sh stop.sh                  # 停止服务，保留数据
 | 部署与日志 | Docker Compose 分开运行 `server` 和 `sync`，支持 Linux AMD64 / ARM64。Zap 记录日志，Lumberjack 负责轮转 |
 
 ## 数据同步原理
-
-`sync` 在 `.local/sync/` 中更新采集副本。`server` 只读 `database/` 中已发布的数据。一次 `-daily` 分四步完成。
 
 1. **按日期补采。** [同步计划](internal/usecase/syncer/plan.go) 根据 `sync_days` 和 `sync_failures` 计算截至日本时间昨天的缺口。假如 14 日失败、15 日成功，下次只补 14 日。
 2. **并发读取，串行写入。** [工作协程](internal/usecase/syncer/worker.go) 通过 Channel 领取日期并返回结果，共享请求限速器。[写入端](internal/repository/sqlite/sync.go) 按天提交事务，作品、新标签和进度一起保存。单日失败会回滚并记录原因，其他日期继续。
@@ -69,8 +63,6 @@ docker compose logs -f sync
 | 回退网站版本，保留采集副本 | `go run ./cmd/sync -rollback` |
 | 查看全部参数 | `go run ./cmd/sync -h` |
 
-**手动维护时**，`-update`、`-date`、`-genres` 和 `-vectors` 只更新副本。确认结果后用 `-publish` 发布。手动发布允许存在失败日期，建议先用 `-show` 检查缺口。
-
 ### 配置与日志
 
 - 在 [config.yaml](config.yaml) 中设置 `sync.time` 和 `sync.workers`。默认最多并发采集 3 个日期，所有协程共享 2 秒的请求间隔。临时网络错误最多尝试 3 次。
@@ -85,3 +77,7 @@ Docker 同步镜像已包含 Python 依赖。本机需要生成向量时，先�
 py -3.11 -m venv .local/embedding-env
 .\.local\embedding-env\Scripts\python.exe -m pip install -r tools/embedding/requirements.txt
 ```
+
+## Reference
+
+https://github.com/snowmeow2/DLfilter

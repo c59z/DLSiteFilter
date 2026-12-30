@@ -18,7 +18,7 @@ func Run() error {
 	}
 	defer closeLogger()
 
-	website, closeWebsite, err := initialize.InitWebsite(settings.Database, logger)
+	website, closeWebsite, err := initialize.InitWebsite(settings.Database, settings.Server.Limits, logger)
 	if err != nil {
 		return err
 	}

@@ -6,6 +6,8 @@ x-logging: &logging
 
 services:
   bootstrap:
+    cpus: "0.50"
+    mem_limit: 512m
     profiles: ["tools"]
     build: ./tools/deploy
     volumes:
@@ -13,6 +15,8 @@ services:
       - "${DLSITE_DATABASE_DIR:-./database}:/data"
 
   server:
+    cpus: "0.80"
+    mem_limit: 2g
     build:
       context: .
       target: server
@@ -28,6 +32,8 @@ services:
       - ./logs:/app/logs
 
   sync:
+    cpus: "0.50"
+    mem_limit: 4g
     build:
       context: .
       target: sync
@@ -36,6 +42,8 @@ services:
     stop_grace_period: 1m
     environment:
       DLSITE_DATABASE_DIR: /app/database
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
       DLSITE_SYNC_WORKERS: "${DLSITE_SYNC_WORKERS:-}"
       DLSITE_SYNC_TIME: "${DLSITE_SYNC_TIME:-}"
       HTTP_PROXY: "${DLSITE_SYNC_PROXY:-}"

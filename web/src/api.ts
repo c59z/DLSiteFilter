@@ -22,6 +22,12 @@ const request = async <T>(url: string, signal?: AbortSignal, body?: object): Pro
     }),
   })
   if (!response.ok) {
+    if (response.status === 429) {
+      const seconds = Number(response.headers.get('Retry-After')) || 1
+      throw new Error(`请求过于频繁，请在 ${seconds} 秒后重试。`)
+    }
+    if (response.status === 503 && url === 'similarity')
+      throw new Error('相似作品查询繁忙，请稍后重试。')
     if (response.status === 422) throw new Error('筛选参数有误，请检查输入的编号和范围。')
     throw new Error('请求失败 (' + response.status + ')，请稍后重试。')
   }

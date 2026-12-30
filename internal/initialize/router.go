@@ -19,7 +19,7 @@ type RouteRegistrar interface {
 }
 
 // InitRouter 装配通用中间件、网页与查询接口。
-func InitRouter(logger *zap.Logger, modules ...RouteRegistrar) *gin.Engine {
+func InitRouter(logger *zap.Logger, guard gin.HandlerFunc, modules ...RouteRegistrar) *gin.Engine {
 	initGinMode()
 	router := gin.New()
 	_ = router.SetTrustedProxies(nil)
@@ -31,8 +31,9 @@ func InitRouter(logger *zap.Logger, modules ...RouteRegistrar) *gin.Engine {
 	)
 	router.StaticFile("/", "web/dist/index.html")
 	router.Static("/static", "web/dist/static")
+	api := router.Group("/api", guard)
 	for _, module := range modules {
-		module.RegisterRoutes(router.Group("/api"))
+		module.RegisterRoutes(api)
 	}
 	return router
 }

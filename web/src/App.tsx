@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Compass, Heart, Settings2, ShieldCheck } from 'lucide-react'
+import { Compass, Heart, CircleHelp, Settings2, ShieldCheck } from 'lucide-react'
 import { getInfo, getLocale, getWorks, userError } from './api'
 import {
   defaultFilters,
@@ -22,11 +22,13 @@ import { Detail, type Actions } from './Works'
 import { Modal, SearchBox } from './ui'
 import { Results } from './Results'
 import { Settings, SimilarDialog } from './Dialogs'
+import { About } from './About'
 
 const navigation = [
   { id: 'discover', name: '作品发现', icon: Compass },
   { id: 'saved', name: '收藏夹', icon: Heart },
   { id: 'blocks', name: '屏蔽管理', icon: ShieldCheck },
+  { id: 'about', name: '关于', icon: CircleHelp },
 ]
 const readRoute = () => navigation.find((item) => item.id === location.hash.slice(1))?.id || 'discover'
 const noLabels: Labels = { genres: {}, work_formats: {} }
@@ -238,6 +240,7 @@ export const App = () => {
           <span>设置</span>
         </button>
       </header>
+      {route === 'about' && <About info={info} />}
       {route === 'blocks' && (
         <BlockManager
           rules={rules}

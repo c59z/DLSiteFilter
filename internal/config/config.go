@@ -2,7 +2,9 @@ package config
 
 import (
 	"errors"
+	"fmt"
 	"net"
+	"net/netip"
 	"strconv"
 	"strings"
 	"time"
@@ -16,9 +18,23 @@ type Config struct {
 	Zap      Zap      `yaml:"log"`
 }
 
-// Server 指定 HTTP 服务监听地址。
+// Server 指定 HTTP 服务监听地址和 API 访问限制。
 type Server struct {
+	Limits  Limits `yaml:"limits"`
 	Address string `yaml:"address"`
+}
+
+// Limits 控制单个访客的请求频率和全站相似度计算并发数。
+type Limits struct {
+	RequestsPerMinute     int      `yaml:"requests_per_minute"`
+	Burst                 int      `yaml:"burst"`
+	SimilarityConcurrency int      `yaml:"similarity_concurrency"`
+	TrustedProxies        []string `yaml:"trusted_proxies"`
+}
+
+// DefaultLimits 为未配置限流的旧配置文件提供默认值。
+func DefaultLimits() Limits {
+	return Limits{RequestsPerMinute: 120, Burst: 20, SimilarityConcurrency: 1}
 }
 
 // Database 指向同一快照的 SQLite 文件和翻译表。
@@ -34,6 +50,18 @@ type Sync struct {
 
 // Validate 在打开文件和监听端口前检查配置。
 func (c Config) Validate() error {
+	limits := c.Server.Limits
+	if limits.RequestsPerMinute < 1 || limits.RequestsPerMinute > 1000000 || limits.Burst < 1 || limits.Burst > 1000000 {
+		return errors.New("server.limits.requests_per_minute and burst must be between 1 and 1000000")
+	}
+	if limits.SimilarityConcurrency < 1 || limits.SimilarityConcurrency > 64 {
+		return errors.New("server.limits.similarity_concurrency must be between 1 and 64")
+	}
+	for _, cidr := range limits.TrustedProxies {
+		if _, err := netip.ParsePrefix(cidr); err != nil {
+			return fmt.Errorf("invalid server.limits.trusted_proxies: %w", err)
+		}
+	}
 	_, port, err := net.SplitHostPort(c.Server.Address)
 	n, parseErr := strconv.Atoi(port)
 	_, timeErr := time.Parse("15:04", c.Sync.Time)

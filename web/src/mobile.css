@@ -435,3 +435,8 @@
     font-size: 10px;
   }
 }
+
+@media (max-width: 420px) {
+  .topbar nav { gap: 6px; }
+  .topbar nav a svg { display: none; }
+}

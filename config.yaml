@@ -1,5 +1,11 @@
 server:
   address: "127.0.0.1:8080"
+  limits:
+    requests_per_minute: 120 # 每个 IP 的持续请求速率
+    burst: 20 # 短时间内可连续请求的次数
+    similarity_concurrency: 1 # 全站同时计算相似度的数量
+    # 仅当本机端口由 Cloudflare Tunnel 转发时，才信任本机和 Docker 网桥
+    trusted_proxies: ["127.0.0.1/32", "::1/128", "172.16.0.0/12"]
 database:
   directory: database
 sync:

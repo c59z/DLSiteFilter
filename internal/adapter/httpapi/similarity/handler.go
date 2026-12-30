@@ -24,12 +24,13 @@ type Service interface {
 // Handler 处理相似作品查询。
 type Handler struct {
 	service Service
+	slots   chan struct{}
 	logger  *zap.Logger
 }
 
 // NewHandler 创建相似作品处理器。
-func NewHandler(service Service, logger *zap.Logger) *Handler {
-	return &Handler{service: service, logger: logger}
+func NewHandler(service Service, logger *zap.Logger, slots chan struct{}) *Handler {
+	return &Handler{slots: slots, service: service, logger: logger}
 }
 
 // RegisterRoutes 注册相似度查询接口。
@@ -60,6 +61,15 @@ func (h *Handler) search(c *gin.Context) {
 		return
 	}
 
+	// 参数解析完成后才占用计算名额，避免慢速上传阻塞其他访客。
+	select {
+	case h.slots <- struct{}{}:
+		defer func() { <-h.slots }()
+	default:
+		c.Header("Retry-After", "2")
+		c.JSON(http.StatusServiceUnavailable, gin.H{"state": "error", "message": "Similarity service busy."})
+		return
+	}
 	start := time.Now()
 	ctx := c.Request.Context()
 	result, err := h.service.Search(ctx, query)
